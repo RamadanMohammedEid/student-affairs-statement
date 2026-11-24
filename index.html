@@ -666,7 +666,15 @@ async function loadRequests() {
   try {
     const res = await fetch(config.scriptUrl + '?action=getRequests');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    requests = await res.json();
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error(data && data.error ? data.error : 'استجابة غير صالحة من السيرفر');
+    // تحويل الحقول النصية لنصوص (الشيت ممكن يرجّع أرقام للاسم/الرقم القومي)
+    requests = data.map(r => {
+      ['name','national_id','print_status','service','request_institution','gender'].forEach(k => {
+        if (r[k] !== undefined && r[k] !== null && typeof r[k] !== 'string') r[k] = String(r[k]);
+      });
+      return r;
+    });
     updateStats(); renderList();
   } catch(err) {
     document.getElementById('request-list').innerHTML = `<div id="empty-msg" style="color:#e53e3e">❌ خطأ في تحميل البيانات<br><small style="color:#aaa">${err.message}</small></div>`;
@@ -720,13 +728,13 @@ async function confirmDelete() {
   } catch(err) { btn.disabled = false; btn.textContent = '🗑️ نعم، احذف'; showToast('❌ ' + err.message, 'error'); }
 }
 
-function isPrinted(req) { const s=(req.print_status||'').trim(); return s!==''&&s!=='لم يطبع'; }
+function isPrinted(req) { const s=String(req.print_status??'').trim(); return s!==''&&s!=='لم يطبع'; }
 
 function renderList() {
   const listEl = document.getElementById('request-list');
   const search = document.getElementById('search-input').value.trim().toLowerCase();
   let filtered = requests.filter(req => {
-    const name=(req.name||'').toLowerCase(), nid=(req.national_id||'').toLowerCase();
+    const name=String(req.name??'').toLowerCase(), nid=String(req.national_id??'').toLowerCase();
     const matchSearch = !search || name.includes(search) || nid.includes(search);
     const printed = isPrinted(req);
     const matchFilter = currentFilter==='all' || (currentFilter==='printed'&&printed) || (currentFilter==='pending'&&!printed);
@@ -811,7 +819,7 @@ async function openCertificate(nationalId, rowIndex) {
   }
   currentStudentData = studentData;
 
-  const gender = (currentRequest.gender||'').trim();
+  const gender = String(currentRequest.gender??'').trim();
   let studentLabel = gender==='ذكر' ? 'الطالب' : gender==='أنثى' ? 'الطالبة' : 'الطالب / الطالبة';
 
   const name        = currentRequest.name || '';
@@ -1005,7 +1013,7 @@ async function downloadPDF() {
     const imgH = (canvas.height * imgW) / canvas.width;
     const finalH = Math.min(imgH, pageH - margin * 2);
     pdf.addImage(imgData, 'PNG', margin, margin, imgW, finalH);
-    const fileName = 'شهادة_قيد_' + (currentRequest.name || 'طالب').replace(/\s+/g, '_') + '.pdf';
+    const fileName = 'شهادة_قيد_' + String(currentRequest.name || 'طالب').replace(/\s+/g, '_') + '.pdf';
     pdf.save(fileName);
     showToast('✅ تم تنزيل PDF بنجاح');
   } catch(err) {
@@ -1051,7 +1059,7 @@ ${certEl.outerHTML}
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'شهادة_قيد_' + (currentRequest.name||'طالب').replace(/\s+/g,'_') + '.doc';
+    a.download = 'شهادة_قيد_' + String(currentRequest.name||'طالب').replace(/\s+/g,'_') + '.doc';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
