@@ -376,6 +376,53 @@
   .modal-note { font-size: 0.78rem; color: #888; margin-top: 4px; }
   .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
 
+  /* ===== SETTINGS ===== */
+  #settings-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:2500; align-items:center; justify-content:center; }
+  #settings-modal.active { display:flex; }
+  .set-box { background:#fff; border-radius:14px; width:94%; max-width:760px; max-height:92vh; display:flex; flex-direction:column; box-shadow:0 20px 60px rgba(0,0,0,.35); overflow:hidden; }
+  .set-head { display:flex; align-items:center; gap:10px; padding:16px 20px; background:var(--primary); color:#fff; }
+  .set-head h2 { font-family:'Amiri',serif; font-size:1.25rem; flex:1; margin:0; }
+  .set-head button { background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer; }
+  .set-tabs { display:flex; gap:4px; padding:10px 16px 0; border-bottom:2px solid #eee; background:#fafafa; }
+  .set-tab { padding:8px 16px; border:none; background:none; font-family:'Cairo',sans-serif; font-weight:700; font-size:.88rem; color:#777; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; }
+  .set-tab.active { color:var(--primary); border-bottom-color:var(--primary); }
+  .set-body { padding:18px 20px; overflow-y:auto; flex:1; }
+  .set-pane { display:none; } .set-pane.active { display:block; }
+  .set-foot { display:flex; gap:10px; padding:14px 20px; border-top:1px solid #eee; background:#fafafa; flex-wrap:wrap; }
+  .set-hint { font-size:.78rem; color:#888; margin:4px 0 12px; line-height:1.6; }
+  .sig-row { display:grid; grid-template-columns:auto 1fr; gap:10px; border:2px solid #e3e3e3; border-radius:10px; padding:10px 12px; margin-bottom:10px; background:#fff; transition:.15s; }
+  .sig-row.off { opacity:.55; background:#f6f6f6; }
+  .sig-row .sr-move { display:flex; flex-direction:column; gap:4px; justify-content:center; }
+  .sig-row .sr-move button { border:1px solid #ccc; background:#fff; border-radius:5px; width:28px; height:26px; cursor:pointer; font-size:.8rem; }
+  .sig-row .sr-move button:hover { background:#eef2ff; }
+  .sr-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .sr-grid .full { grid-column:1/-1; }
+  .sr-grid label { display:block; font-size:.74rem; font-weight:700; color:#666; margin-bottom:3px; }
+  .sr-grid input, .sr-grid select, .set-pane input[type=text], .set-pane select, .set-pane input[type=number] { width:100%; padding:7px 10px; border:2px solid #ddd; border-radius:6px; font-family:'Cairo',sans-serif; font-size:.85rem; }
+  .sr-grid input:focus, .set-pane input:focus, .set-pane select:focus { outline:none; border-color:var(--primary); }
+  .sr-top { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .sr-top .sr-title { flex:1; font-weight:700; color:var(--primary); font-size:.92rem; }
+  .sr-del { background:none; border:none; color:var(--danger); cursor:pointer; font-size:1rem; }
+  .sw { position:relative; width:42px; height:23px; flex-shrink:0; }
+  .sw input { opacity:0; width:0; height:0; }
+  .sw span { position:absolute; inset:0; background:#ccc; border-radius:23px; cursor:pointer; transition:.2s; }
+  .sw span:before { content:''; position:absolute; width:17px; height:17px; right:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; }
+  .sw input:checked + span { background:var(--success); }
+  .sw input:checked + span:before { transform:translateX(-19px); }
+  .set-add { width:100%; padding:10px; border:2px dashed var(--primary); background:#f4f8ff; color:var(--primary); border-radius:10px; font-family:'Cairo',sans-serif; font-weight:700; cursor:pointer; }
+  .set-add:hover { background:#e6efff; }
+  .set-prev { border:1px dashed #bbb; border-radius:10px; padding:14px 8px 10px; margin:14px 0; background:#fcfcfc; }
+  .set-prev .cert-signatures { margin-top:0; }
+  .set-prev-label { font-size:.74rem; font-weight:700; color:#888; margin-bottom:8px; }
+  .set-card { border:2px solid #e3e3e3; border-radius:10px; padding:14px; margin-bottom:12px; }
+  .set-card h4 { color:var(--primary); margin-bottom:8px; font-size:.95rem; }
+  .set-radio { display:flex; gap:8px; align-items:flex-start; padding:8px 10px; border-radius:8px; cursor:pointer; margin-bottom:4px; font-size:.86rem; line-height:1.5; }
+  .set-radio:hover { background:#f2f6ff; }
+  .set-radio input { margin-top:4px; }
+  .set-row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .sig-name { font-size:.72rem; color:#444; font-family:'Cairo',sans-serif; font-weight:600; margin-top:2px; min-height:1em; }
+  @media (max-width:600px){ .sr-grid, .set-row2 { grid-template-columns:1fr; } }
+
   .not-found-box {
     background: white; border-radius: 16px; padding: 36px 32px 28px;
     width: 90%; max-width: 460px; box-shadow: 0 24px 70px rgba(0,0,0,0.35);
@@ -546,6 +593,7 @@
   <h1>🎓 نظام شهادات القيد</h1>
   <div id="script-url-display">لم يتم تعيين الرابط بعد</div>
   <button class="ctrl-btn" onclick="loadRequests()">📥 تحميل الطلبات</button>
+  <button class="ctrl-btn secondary" onclick="openSettings()">🖋️ إعدادات الشهادة</button>
   <button class="ctrl-btn secondary" onclick="openConfig()">⚙️ إعدادات</button>
 </div>
 
@@ -621,6 +669,46 @@
   </div>
 </div>
 
+<!-- Settings Modal -->
+<div id="settings-modal">
+  <div class="set-box">
+    <div class="set-head"><h2>🖋️ إعدادات الشهادة</h2><button onclick="closeSettings()" title="إغلاق">✕</button></div>
+    <div class="set-tabs">
+      <button class="set-tab active" data-tab="sigs" onclick="setTab('sigs')">✍️ التوقيعات</button>
+      <button class="set-tab" data-tab="year" onclick="setTab('year')">📅 العام الدراسي</button>
+    </div>
+    <div class="set-body">
+      <div class="set-pane active" id="pane-sigs">
+        <div class="set-hint">فعّل/أخفِ أي توقيع، غيّر الترتيب بالأسهم، وعدّل المسمّى. ممكن تضيف اسم الموقّع تحت الخط، وتخلي التوقيع يظهر بس في خدمات معينة (مثلاً كلمة «تجنيد»). التعديلات تتحفظ على هذا الجهاز.</div>
+        <div id="sig-rows"></div>
+        <button class="set-add" onclick="addSig()">➕ إضافة توقيع جديد</button>
+        <div class="set-prev"><div class="set-prev-label">👁️ معاينة مباشرة</div><div class="cert-signatures" id="sig-preview"></div></div>
+      </div>
+      <div class="set-pane" id="pane-year">
+        <div class="set-hint">تحكّم في العام الجامعي الظاهر بالشهادة وفي شاشة التعديل. أي تعديل يدوي لعام طالب بعينه له الأولوية دايماً.</div>
+        <div class="set-card">
+          <h4>مصدر العام الدراسي في الشهادة</h4>
+          <label class="set-radio"><input type="radio" name="ymode" value="sheet"> <span><b>من الشيت أولاً</b> — لو الطالب ليه عام مسجل يُستخدم، وإلا يُستخدم العام الافتراضي بالأسفل</span></label>
+          <label class="set-radio"><input type="radio" name="ymode" value="fixed"> <span><b>عام ثابت للجميع</b> — يتجاهل الشيت (مفيد في بداية العام)</span></label>
+        </div>
+        <div class="set-card">
+          <h4>العام الافتراضي</h4>
+          <label class="set-radio"><input type="radio" name="ydef" value="auto"> <span><b>تلقائي</b> حسب تاريخ اليوم — العام الجديد يبدأ من شهر:
+            <select id="set-ystart" style="width:auto;display:inline-block;margin-right:6px"></select></span></label>
+          <label class="set-radio"><input type="radio" name="ydef" value="manual"> <span><b>يدوي</b></span></label>
+          <input type="text" id="set-yfixed" placeholder="مثال: 2026 / 2027" style="margin-top:6px">
+          <div class="set-hint" style="margin-bottom:0">العام الحالي الناتج: <b id="set-ycur"></b></div>
+        </div>
+      </div>
+    </div>
+    <div class="set-foot">
+      <button class="ctrl-btn" onclick="saveSettings()">💾 حفظ</button>
+      <button class="ctrl-btn secondary" style="background:#eee;color:#444" onclick="closeSettings()">إلغاء</button>
+      <button class="ctrl-btn secondary" style="background:#fff5f5;color:var(--danger);margin-right:auto" onclick="resetSettings()">↺ استرجاع الافتراضي</button>
+    </div>
+  </div>
+</div>
+
 <!-- Config Modal -->
 <div id="config-modal">
   <div class="modal-box">
@@ -645,6 +733,132 @@ const DEFAULT_CONFIG = { scriptUrl: HARDCODED_URL };
 let config = JSON.parse(localStorage.getItem('cert_config_v2') || 'null') || {...DEFAULT_CONFIG};
 let requests = [], studentDataCache = {}, currentFilter = 'all';
 let currentRequest = null, currentStudentData = null, pendingDeleteNid = null;
+
+/* ================= إعدادات الشهادة (التوقيعات + العام الدراسي) ================= */
+const SETTINGS_KEY = 'cert_settings_v1', YEAR_OVR_KEY = 'cert_year_overrides_v1';
+const DEFAULT_SETTINGS = {
+  signatures: [
+    { id: 's1', title: 'المختص', name: '', enabled: true, when: 'always', kw: '' },
+    { id: 's2', title: 'مدير شئون الطلاب', name: '', enabled: true, when: 'always', kw: '' },
+    { id: 's3', title: 'وكيل الكلية لشئون التعليم والطلاب', name: '', enabled: true, when: 'always', kw: '' },
+    { id: 's4', title: 'عميد الكلية', name: '', enabled: true, when: 'always', kw: '' }
+  ],
+  year: { mode: 'sheet', def: 'auto', startMonth: 9, fixed: '' }
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+function loadSettings() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+    if (raw && Array.isArray(raw.signatures)) return { signatures: raw.signatures, year: { ...DEFAULT_SETTINGS.year, ...(raw.year || {}) } };
+  } catch {}
+  return clone(DEFAULT_SETTINGS);
+}
+let settings = loadSettings(), draft = null;
+function loadYearOvr() { try { return JSON.parse(localStorage.getItem(YEAR_OVR_KEY) || '{}') || {}; } catch { return {}; } }
+function setYearOvr(nid, y) {
+  const o = loadYearOvr(); if (y) o[nid] = y; else delete o[nid];
+  try { localStorage.setItem(YEAR_OVR_KEY, JSON.stringify(o)); } catch {}
+}
+function defaultYear(y = settings.year) {
+  if (y.def === 'manual' && String(y.fixed || '').trim()) return y.fixed.trim();
+  const d = new Date(), yr = d.getFullYear(), sm = +y.startMonth || 9;
+  const a = (d.getMonth() + 1) >= sm ? yr : yr - 1;
+  return `${a} / ${a + 1}`;
+}
+// الأولوية: تعديل يدوي للطالب > (عام ثابت) > الشيت > الافتراضي
+function resolveYear(nid, student) {
+  const ovr = loadYearOvr()[nid]; if (ovr) return ovr;
+  if (settings.year.mode === 'fixed') return defaultYear();
+  const sy = student && student.academic_year != null ? String(student.academic_year).trim() : '';
+  return sy || defaultYear();
+}
+function sigApplies(sg, req) {
+  if (!sg.enabled) return false;
+  const kw = String(sg.kw || '').trim(); if (!kw || sg.when === 'always') return true;
+  const hay = [req && req.service, req && req.request_institution].join(' ');
+  const has = kw.split(/[,،]/).map(k => k.trim()).filter(Boolean).some(k => hay.includes(k));
+  return sg.when === 'include' ? has : !has;
+}
+function sigHTML(list, req) {
+  return list.filter(sg => sigApplies(sg, req)).map(sg => `
+    <div class="sig-item"><div class="sig-title">${esc(sg.title)}</div><div class="sig-line"></div>${sg.name ? `<div class="sig-name">${esc(sg.name)}</div>` : ''}</div>`).join('');
+}
+
+let curTab = 'sigs';
+function setTab(t) {
+  curTab = t;
+  document.querySelectorAll('.set-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  document.querySelectorAll('.set-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + t));
+}
+function openSettings() {
+  draft = clone(settings);
+  const sm = document.getElementById('set-ystart');
+  sm.innerHTML = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'].map((m, i) => `<option value="${i+1}">${m}</option>`).join('');
+  sm.value = draft.year.startMonth;
+  document.querySelector(`input[name=ymode][value=${draft.year.mode}]`).checked = true;
+  document.querySelector(`input[name=ydef][value=${draft.year.def}]`).checked = true;
+  document.getElementById('set-yfixed').value = draft.year.fixed || '';
+  renderSigRows(); updYearPreview(); setTab(curTab);
+  document.getElementById('settings-modal').classList.add('active');
+}
+function closeSettings() { draft = null; document.getElementById('settings-modal').classList.remove('active'); }
+function collectYear() {
+  draft.year.mode = document.querySelector('input[name=ymode]:checked').value;
+  draft.year.def = document.querySelector('input[name=ydef]:checked').value;
+  draft.year.startMonth = +document.getElementById('set-ystart').value;
+  draft.year.fixed = toEnDigits(document.getElementById('set-yfixed').value.trim());
+}
+function updYearPreview() { collectYear(); document.getElementById('set-ycur').textContent = defaultYear(draft.year); }
+function renderSigRows() {
+  const box = document.getElementById('sig-rows');
+  box.innerHTML = draft.signatures.map((sg, i) => `
+    <div class="sig-row ${sg.enabled ? '' : 'off'}">
+      <div class="sr-move"><button onclick="moveSig(${i},-1)" ${i===0?'disabled':''}>▲</button><button onclick="moveSig(${i},1)" ${i===draft.signatures.length-1?'disabled':''}>▼</button></div>
+      <div>
+        <div class="sr-top">
+          <label class="sw"><input type="checkbox" ${sg.enabled?'checked':''} onchange="sigField(${i},'enabled',this.checked,true)"><span></span></label>
+          <div class="sr-title">${esc(sg.title) || 'توقيع جديد'}</div>
+          <button class="sr-del" onclick="delSig(${i})" title="حذف">🗑️</button>
+        </div>
+        <div class="sr-grid">
+          <div class="full"><label>المسمّى الوظيفي</label><input type="text" value="${esc(sg.title)}" oninput="sigField(${i},'title',this.value)"></div>
+          <div class="full"><label>الاسم تحت التوقيع (اختياري)</label><input type="text" value="${esc(sg.name)}" placeholder="مثال: د. محمد أحمد" oninput="sigField(${i},'name',this.value)"></div>
+          <div><label>يظهر</label><select onchange="sigField(${i},'when',this.value,true)">
+            <option value="always" ${sg.when==='always'?'selected':''}>دائماً</option>
+            <option value="include" ${sg.when==='include'?'selected':''}>فقط لو الخدمة/الجهة تحتوي…</option>
+            <option value="exclude" ${sg.when==='exclude'?'selected':''}>إلا لو الخدمة/الجهة تحتوي…</option></select></div>
+          <div><label>كلمات (افصل بفاصلة)</label><input type="text" value="${esc(sg.kw)}" ${sg.when==='always'?'disabled':''} placeholder="تجنيد، سفر" oninput="sigField(${i},'kw',this.value)"></div>
+        </div>
+      </div>
+    </div>`).join('') || '<div class="set-hint" style="text-align:center">لا توجد توقيعات — الشهادة هتطلع بدون منطقة توقيعات.</div>';
+  renderSigPreview();
+}
+function renderSigPreview() {
+  const h = sigHTML(draft.signatures, null);
+  document.getElementById('sig-preview').innerHTML = h || '<div class="set-hint" style="width:100%">— لا توجد توقيعات مفعّلة —</div>';
+}
+function sigField(i, k, v, rerender) {
+  draft.signatures[i][k] = v;
+  if (rerender) renderSigRows(); else { renderSigPreview(); if (k === 'title') document.querySelectorAll('.sr-title')[i].textContent = v || 'توقيع جديد'; }
+}
+function moveSig(i, d) { const a = draft.signatures, j = i + d; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; renderSigRows(); }
+function delSig(i) { if (confirm('حذف هذا التوقيع؟')) { draft.signatures.splice(i, 1); renderSigRows(); } }
+function addSig() { draft.signatures.push({ id: 's' + Date.now(), title: '', name: '', enabled: true, when: 'always', kw: '' }); renderSigRows(); }
+function saveSettings() {
+  collectYear();
+  draft.signatures.forEach(s => { s.title = s.title.trim(); s.name = s.name.trim(); });
+  draft.signatures = draft.signatures.filter(s => s.title || s.name);
+  settings = clone(draft);
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { showToast('⚠️ تعذّر الحفظ على هذا المتصفح', 'error'); }
+  closeSettings(); showToast('✅ تم حفظ إعدادات الشهادة');
+}
+function resetSettings() {
+  if (!confirm('استرجاع الإعدادات الافتراضية؟')) return;
+  draft = clone(DEFAULT_SETTINGS); openSettingsFromDraft();
+}
+function openSettingsFromDraft() { const d = draft; openSettings(); draft = d; document.querySelector(`input[name=ymode][value=${d.year.mode}]`).checked = true; document.querySelector(`input[name=ydef][value=${d.year.def}]`).checked = true; document.getElementById('set-ystart').value = d.year.startMonth; document.getElementById('set-yfixed').value = d.year.fixed; renderSigRows(); updYearPreview(); }
+document.getElementById('settings-modal').addEventListener('click', e => { if (e.target.closest('.set-box') === null) closeSettings(); });
+document.getElementById('settings-modal').addEventListener('input', e => { if (e.target.name === 'ymode' || e.target.name === 'ydef' || e.target.id === 'set-ystart' || e.target.id === 'set-yfixed') updYearPreview(); });
 
 function init() { updateUrlDisplay(); loadRequests(); }
 
@@ -832,7 +1046,7 @@ async function openCertificate(nationalId, rowIndex) {
   const level       = studentData.level         || currentRequest.level        || '';
   const dept        = studentData.department    || currentRequest.department   || '';
   const study       = studentData.study_system  || currentRequest.study_system || '';
-  const year        = studentData.academic_year || '2025 / 2026';
+  const year        = resolveYear(currentRequest.national_id, studentData);
 
   const today   = new Date();
   const dateStr = `${today.getDate().toString().padStart(2,'0')} / ${(today.getMonth()+1).toString().padStart(2,'0')} / ${today.getFullYear()}`;
@@ -924,24 +1138,7 @@ async function openCertificate(nationalId, rowIndex) {
 
         </div><!-- /cert-body-content -->
 
-        <div class="cert-signatures">
-          <div class="sig-item">
-            <div class="sig-title">المختص</div>
-            <div class="sig-line"></div>
-          </div>
-          <div class="sig-item">
-            <div class="sig-title">مدير شئون الطلاب</div>
-            <div class="sig-line"></div>
-          </div>
-          <div class="sig-item">
-            <div class="sig-title">وكيل الكلية لشئون التعليم والطلاب</div>
-            <div class="sig-line"></div>
-          </div>
-          <div class="sig-item">
-            <div class="sig-title">عميد الكلية</div>
-            <div class="sig-line"></div>
-          </div>
-        </div>
+        <div class="cert-signatures">${sigHTML(settings.signatures, currentRequest)}</div>
 
       </div><!-- /cert-body -->
 
@@ -1093,7 +1290,7 @@ const DETAIL_SECTIONS = [
     { key: 'level', label: 'المستوى', list: true },
     { key: 'department', label: 'الشعبة', list: true },
     { key: 'study_system', label: 'نظام الدراسة', list: true },
-    { key: 'academic_year', label: 'العام الدراسي', studentOnly: true }
+    { key: 'academic_year', label: 'العام الدراسي', year: true }
   ]}
 ];
 const STUDY_KEYS = ['level', 'department', 'study_system', 'academic_year'];
@@ -1125,14 +1322,15 @@ function fmtTimestamp(raw) {
 }
 function listValues(key) {
   const vals = requests.map(r => String(r[key] ?? '').trim());
-  if (key !== 'academic_year') Object.values(studentDataCache).forEach(s => s && s[key] && vals.push(String(s[key]).trim()));
+  Object.values(studentDataCache).forEach(s => s && s[key] && vals.push(String(s[key]).trim()));
+  if (key === 'academic_year') { vals.push(defaultYear()); const y = new Date().getFullYear(); for (let a = y - 3; a <= y; a++) vals.push(`${a} / ${a + 1}`); }
   return [...new Set(vals.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
 }
 
 function detailsValue(key) {
   if (STUDY_KEYS.includes(key)) {
+    if (key === 'academic_year') return resolveYear(detailsReq.national_id, detailsStudent);
     if (detailsStudent && detailsStudent[key] != null && String(detailsStudent[key]).trim() !== '') return detailsStudent[key];
-    if (key === 'academic_year') return '';
   }
   return detailsReq[key] ?? '';
 }
@@ -1179,7 +1377,7 @@ function detailsFieldHTML(f) {
       ? `<input type="date" id="${id}" value="${iso}" data-orig="${iso}">`
       : `<input type="text" id="${id}" value="${esc(val)}" data-orig="${esc(val)}" placeholder="yyyy-mm-dd">`;
   } else {
-    input = `<input type="text" id="${id}" value="${esc(val)}" data-orig="${esc(val)}" ${f.list ? `list="dl-${f.key}"` : ''} ${f.ltr ? 'class="ltr" dir="ltr"' : ''} ${f.digits ? 'inputmode="numeric"' : ''}>`;
+    input = `<input type="text" id="${id}" value="${esc(val)}" data-orig="${esc(val)}" ${(f.list || f.year) ? `list="dl-${f.key}"` : ''} ${f.ltr ? 'class="ltr" dir="ltr"' : ''} ${f.digits ? 'inputmode="numeric"' : ''}>`;
   }
   return `<div class="d-field ${f.full ? 'full' : ''}" id="dw-${f.key}"><label>${f.label}</label>${input}</div>`;
 }
@@ -1197,10 +1395,10 @@ function renderDetails() {
 
   let html = '';
   if (!detailsStudent) {
-    html += `<div class="details-warn">⚠️ هذا الطالب <strong>غير مدرج في الشيت الثاني</strong> (بيانات المستويات)، ويمكنك طباعة الشهادة بالبيانات المسجلة في الطلب نفسه (عدّلها من هنا عند الحاجة).</div>`;
+    html += `<div class="details-warn">⚠️ هذا الطالب <strong>غير مدرج في الشيت الثاني</strong> (أو تعذّر تحميل بياناته)، ويمكنك طباعة الشهادة بالبيانات المسجلة في الطلب نفسه (عدّلها من هنا عند الحاجة). العام الدراسي هنا يُحفظ على هذا الجهاز.</div>`;
   }
   DETAIL_SECTIONS.forEach(sec => {
-    const fields = sec.fields.filter(f => !(f.studentOnly && !detailsStudent));
+    const fields = sec.fields;
     html += `<div class="details-section"><div class="details-section-title">${sec.title}</div><div class="details-grid">${fields.map(detailsFieldHTML).join('')}</div></div>`;
   });
 
@@ -1214,7 +1412,7 @@ function renderDetails() {
     if (detailsStudent) html += `<label class="details-check"><input type="checkbox" id="opt-update-student" checked> تحديث بيانات الطالب في الشيت الثاني أيضاً (المستوى / الشعبة / نظام الدراسة / العام الدراسي)</label>`;
     if (printed) html += `<label class="details-check"><input type="checkbox" id="opt-reset-print"> إرجاع حالة الطلب إلى «لم يطبع»</label>`;
     html += `<div style="font-size:0.78rem;color:#888;margin-top:6px">الحقول المعدّلة يظهر حدّها باللون الذهبي.</div></div>`;
-    ['service', 'level', 'department', 'study_system'].forEach(k => {
+    ['service', 'level', 'department', 'study_system', 'academic_year'].forEach(k => {
       html += `<datalist id="dl-${k}">${listValues(k).map(v => `<option value="${esc(v)}"></option>`).join('')}</datalist>`;
     });
   }
@@ -1290,6 +1488,12 @@ async function saveDetails() {
     } else if (data.national_id !== oldNid) {
       const s = await getStudentData(data.national_id);
       detailsStudent = (s && !s.error && Object.keys(s).length) ? s : null;
+    }
+    // العام الدراسي: لو اتحفظ في الشيت نمسح التعديل المحلي، وإلا نحفظه محلياً
+    const newYear = get('academic_year');
+    setYearOvr(oldNid, ''); setYearOvr(data.national_id, '');
+    if (!(payload.update_student && detailsStudent)) {
+      if (newYear && newYear !== resolveYear(data.national_id, detailsStudent)) setYearOvr(data.national_id, newYear);
     }
     detailsSaving = false;
     detailsMode = 'view'; renderDetails(); updateStats(); renderList();
