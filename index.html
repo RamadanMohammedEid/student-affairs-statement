@@ -338,11 +338,11 @@
   @media (max-width: 600px) { .details-grid { grid-template-columns: 1fr; } }
 
   /* ===== MODALS ===== */
-  #delete-modal, #config-modal, #not-found-modal {
+  #delete-modal, #config-modal, #not-found-modal, #mark-modal {
     display: none; position: fixed; inset: 0;
     background: rgba(0,0,0,0.55); z-index: 3000; align-items: center; justify-content: center;
   }
-  #delete-modal.active, #config-modal.active, #not-found-modal.active { display: flex; }
+  #delete-modal.active, #config-modal.active, #not-found-modal.active, #mark-modal.active { display: flex; }
   #config-modal { z-index: 2000; }
   #not-found-modal { z-index: 4000; }
 
@@ -447,6 +447,77 @@
   #toast.show { transform: translateX(-50%) translateY(0); }
   #toast.success { background: var(--success); }
   #toast.error { background: var(--danger); }
+
+
+  /* ============================================================
+     BATCH SELECTION + MULTI-PRINT
+     ============================================================ */
+  #search-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  #search-input { flex: 1; min-width: 220px; }
+  #select-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-right: auto; }
+  .sel-all { display: inline-flex; align-items: center; gap: 7px; font-size: 0.85rem; font-weight: 600; color: var(--primary); cursor: pointer; padding: 6px 12px; border: 2px solid #ddd; border-radius: 20px; background: #fff; user-select: none; }
+  .sel-all input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+  .sel-all:hover { border-color: var(--primary); }
+  .chip-btn { padding: 6px 14px; border: 2px solid #ddd; border-radius: 20px; background: #fff; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 0.8rem; font-weight: 600; transition: all .2s; color: #333; }
+  .chip-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+  .sel-box { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; cursor: pointer; flex-shrink: 0; margin-left: -4px; }
+  .sel-box input { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; }
+  .request-card.selected { background: #ebf4ff; box-shadow: 0 0 0 2px var(--primary) inset, 0 2px 6px rgba(0,0,0,0.08); }
+  .request-card.selected.printed { background: #e3f6ea; }
+
+  #batch-bar {
+    position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 140px);
+    background: var(--primary); color: #fff; padding: 10px 16px; border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35); border: 2px solid var(--secondary);
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+    z-index: 900; transition: transform .25s ease; max-width: calc(100vw - 24px);
+  }
+  body.has-batch #batch-bar { transform: translate(-50%, 0); }
+  body.has-batch #request-list { padding-bottom: 120px; }
+  body.has-batch #toast { bottom: 100px; }
+  #batch-count { font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+  #batch-count small { display: block; font-weight: 400; font-size: 0.72rem; color: #e2d6a8; }
+  #batch-bar select { font-family: 'Cairo', sans-serif; font-size: 0.8rem; padding: 7px 8px; border-radius: 6px; border: none; background: rgba(255,255,255,.15); color: #fff; }
+  #batch-bar select option { color: #111; }
+  .bb-btn { border: none; border-radius: 8px; padding: 9px 16px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 0.85rem; cursor: pointer; color: #fff; white-space: nowrap; transition: all .2s; }
+  .bb-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+  .bb-print { background: var(--success); font-size: 0.95rem; padding: 10px 20px; }
+  .bb-pdf { background: #c0392b; }
+  .bb-word { background: #2980b9; }
+  .bb-clear { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); }
+  .bb-sep { width: 1px; height: 28px; background: rgba(255,255,255,.3); }
+
+  #batch-progress { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 5000; align-items: center; justify-content: center; }
+  #batch-progress.active { display: flex; }
+  .bp-box { background: #fff; border-radius: 16px; padding: 28px 32px; width: min(420px, 92vw); text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .bp-box h3 { font-family: 'Amiri', serif; color: var(--primary); font-size: 1.2rem; margin-bottom: 14px; }
+  .bp-bar { height: 10px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin: 10px 0 8px; }
+  .bp-bar > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width .2s; }
+  .bp-txt { font-size: 0.85rem; color: #555; margin-bottom: 16px; }
+
+  #cert-batch-chip, #cert-mark-btn { display: none; position: fixed; top: 16px; z-index: 1001; font-family: 'Cairo', sans-serif; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+  #cert-batch-chip { left: 70px; background: var(--primary); color: #fff; border: 2px solid var(--secondary); border-radius: 22px; padding: 9px 16px; font-size: .9rem; }
+  #cert-mark-btn { right: 465px; background: var(--secondary); color: #1a202c; border: none; padding: 11px 18px; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+  #print-overlay.batch-mode #cert-batch-chip, #print-overlay.batch-mode #cert-mark-btn { display: block; }
+
+  #certificate { padding: 0; }
+  .cert-sheet { background: #fff; padding: 18px 22px 20px; }
+  #certificate.batch { background: #cbd5e0; padding: 14px; }
+  #certificate.batch .cert-sheet { box-shadow: 0 3px 14px rgba(0,0,0,.28); }
+  #certificate.batch .cert-sheet-wrap { margin-bottom: 18px; }
+  .cert-sheet-label { font-family: 'Cairo', sans-serif; font-size: .82rem; color: #2d3748; background: #edf2f7; border-radius: 8px 8px 0 0; padding: 6px 12px; display: flex; gap: 8px; align-items: center; }
+  .cert-sheet-label b { background: var(--primary); color: #fff; padding: 1px 9px; border-radius: 10px; font-size: .75rem; }
+  .lbl-warn { color: var(--warning); font-weight: 700; margin-right: auto; }
+  #batch-warn { display: none; position: sticky; top: 0; z-index: 5; background: #fffaf0; border-bottom: 2px solid #fbd38d; color: #7b341e; font-family: 'Cairo', sans-serif; font-size: .82rem; line-height: 1.7; padding: 8px 44px 8px 14px; }
+  #batch-warn.active { display: block; }
+  #batch-warn button { position: absolute; right: 10px; top: 8px; border: none; background: transparent; font-size: 1rem; cursor: pointer; color: #7b341e; }
+  .mark-prog { height: 8px; background: #e2e8f0; border-radius: 6px; overflow: hidden; margin: 0 0 18px; display: none; }
+  .mark-prog.active { display: block; }
+  .mark-prog > div { height: 100%; width: 0; background: var(--success); transition: width .2s; }
+  .btn-mark { background: var(--success); color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: .95rem; cursor: pointer; }
+  .btn-mark:hover { filter: brightness(1.1); }
+  .btn-mark:disabled { background: #ccc; cursor: not-allowed; }
 
   /* ============================================================
      PRINT — A4 Professional, fills the page, no boxes/underlines
@@ -578,6 +649,15 @@
     }
   }
 
+  @media print {
+    #cert-batch-chip, #cert-mark-btn, #batch-warn, .cert-sheet-label { display: none !important; }
+    #certificate, #certificate.batch { display: block !important; background: white !important; padding: 0 !important; }
+    .cert-sheet-wrap { display: flex !important; flex-direction: column !important; min-height: 245mm !important; margin: 0 !important; background: white !important; }
+    .cert-sheet { flex: 1 !important; display: flex !important; flex-direction: column !important; padding: 0 !important; box-shadow: none !important; background: white !important; }
+    .cert-sheet-wrap + .cert-sheet-wrap { break-before: page; page-break-before: always; }
+    .cert-sheet-wrap { break-inside: avoid; page-break-inside: avoid; }
+  }
+
   @media (max-width: 600px) {
     #control-panel { gap: 10px; }
     #script-url-display { min-width: 100%; }
@@ -610,6 +690,11 @@
 
 <div id="search-bar">
   <input type="text" id="search-input" placeholder="🔍 ابحث باسم الطالب أو الرقم القومي..." oninput="renderList()" />
+  <div id="select-tools">
+    <label class="sel-all" title="تحديد/إلغاء كل النتائج الظاهرة (Ctrl+A)"><input type="checkbox" id="sel-all" onchange="toggleSelectAll(this.checked)"><span id="sel-all-label">تحديد الكل</span></label>
+    <button class="chip-btn" onclick="selectPending()" title="تحديد الظاهر اللي لم يُطبع بعد">⏳ تحديد اللي لم يُطبع</button>
+    <button class="chip-btn" onclick="clearSelection()">✕ مسح التحديد</button>
+  </div>
 </div>
 
 <div id="request-list">
@@ -626,7 +711,10 @@
   <button id="cert-print-now-btn" onclick="doPrint()">🖨️ طباعة</button>
   <button id="cert-download-pdf-btn" onclick="downloadPDF()">⬇️ PDF</button>
   <button id="cert-download-word-btn" onclick="downloadWord()">⬇️ Word</button>
+  <button id="cert-mark-btn" onclick="openMarkModal()">✅ تعليم الكل كمطبوع</button>
+  <div id="cert-batch-chip">📚 <span id="cert-batch-count">0</span> شهادة</div>
   <div id="cert-wrapper">
+    <div id="batch-warn"><button onclick="document.getElementById('batch-warn').classList.remove('active')">✕</button><span id="batch-warn-text"></span></div>
     <div id="certificate"></div>
   </div>
 </div>
@@ -725,6 +813,44 @@
   </div>
 </div>
 
+<!-- Batch action bar -->
+<div id="batch-bar">
+  <div id="batch-count">0</div>
+  <span class="bb-sep"></span>
+  <select id="batch-sort" title="ترتيب الشهادات">
+    <option value="sheet">الترتيب: حسب وقت الطلب</option>
+    <option value="name">الترتيب: أبجدي بالاسم</option>
+  </select>
+  <button class="bb-btn bb-print" onclick="openBatch('print')">🖨️ معاينة وطباعة الكل</button>
+  <button class="bb-btn bb-pdf" onclick="openBatch('pdf')">⬇️ PDF واحد</button>
+  <button class="bb-btn bb-word" onclick="openBatch('word')">⬇️ Word</button>
+  <button class="bb-btn bb-clear" onclick="clearSelection()">✕</button>
+</div>
+
+<!-- Batch progress -->
+<div id="batch-progress">
+  <div class="bp-box">
+    <h3 id="bp-title">جاري التجهيز...</h3>
+    <div class="bp-bar"><div id="bp-fill"></div></div>
+    <div class="bp-txt" id="bp-text"></div>
+    <button class="btn-cancel-delete" onclick="batchAbort = true">إلغاء</button>
+  </div>
+</div>
+
+<!-- Mark-as-printed modal -->
+<div id="mark-modal">
+  <div class="delete-modal-box">
+    <div class="delete-modal-icon">🖨️</div>
+    <h3 style="color:var(--primary)">هل تمت الطباعة؟</h3>
+    <p>سيتم تحديث حالة <span class="delete-modal-name" id="mark-count">0</span> طلب إلى «تم الطباعة»<br><span style="font-size:.8rem;color:#888" id="mark-sub"></span></p>
+    <div class="mark-prog" id="mark-prog"><div id="mark-fill"></div></div>
+    <div class="delete-modal-actions">
+      <button class="btn-mark" id="btn-mark-confirm" onclick="confirmMark()">✅ نعم، علّم الكل</button>
+      <button class="btn-cancel-delete" id="btn-mark-cancel" onclick="closeMarkModal()">لا، لاحقاً</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -733,6 +859,10 @@ const DEFAULT_CONFIG = { scriptUrl: HARDCODED_URL };
 let config = JSON.parse(localStorage.getItem('cert_config_v2') || 'null') || {...DEFAULT_CONFIG};
 let requests = [], studentDataCache = {}, currentFilter = 'all';
 let currentRequest = null, currentStudentData = null, pendingDeleteNid = null;
+// ---- التحديد المتعدد / الطباعة الجماعية ----
+const selected = new Set();            // مفاتيح الطلبات المحددة
+let visibleKeys = [], lastSelKey = null;
+let printMode = 'single', batchItems = [], batchAbort = false, markFailed = [];
 
 /* ================= إعدادات الشهادة (التوقيعات + العام الدراسي) ================= */
 const SETTINGS_KEY = 'cert_settings_v1', YEAR_OVR_KEY = 'cert_year_overrides_v1';
@@ -860,6 +990,190 @@ function openSettingsFromDraft() { const d = draft; openSettings(); draft = d; d
 document.getElementById('settings-modal').addEventListener('click', e => { if (e.target.closest('.set-box') === null) closeSettings(); });
 document.getElementById('settings-modal').addEventListener('input', e => { if (e.target.name === 'ymode' || e.target.name === 'ydef' || e.target.id === 'set-ystart' || e.target.id === 'set-yfixed') updYearPreview(); });
 
+
+/* ================= التحديد المتعدد + الطباعة الجماعية ================= */
+const reqKey = r => String(r.row_index ?? r.national_id);
+
+function pruneSelection() {
+  const keys = new Set(requests.filter(r => r.national_id).map(reqKey));
+  [...selected].forEach(k => { if (!keys.has(k)) selected.delete(k); });
+}
+
+function onSelClick(ev, el) {
+  const key = el.dataset.key, on = el.checked;
+  if (ev.shiftKey && lastSelKey !== null && lastSelKey !== key) {
+    const a = visibleKeys.indexOf(lastSelKey), b = visibleKeys.indexOf(key);
+    if (a > -1 && b > -1) {
+      const [x, y] = a < b ? [a, b] : [b, a];
+      for (let i = x; i <= y; i++) on ? selected.add(visibleKeys[i]) : selected.delete(visibleKeys[i]);
+    }
+  } else { on ? selected.add(key) : selected.delete(key); }
+  lastSelKey = key;
+  syncSelectionDOM();
+}
+
+function toggleSelectAll(on) {
+  visibleKeys.forEach(k => on ? selected.add(k) : selected.delete(k));
+  syncSelectionDOM();
+}
+function selectPending() {
+  selected.clear();
+  const byKey = new Map(requests.map(r => [reqKey(r), r]));
+  visibleKeys.forEach(k => { const r = byKey.get(k); if (r && !isPrinted(r)) selected.add(k); });
+  syncSelectionDOM();
+  if (!selected.size) showToast('لا يوجد طلبات غير مطبوعة في النتائج الحالية', 'error');
+}
+function clearSelection() { selected.clear(); lastSelKey = null; syncSelectionDOM(); }
+
+// تحديث الشكل بدون إعادة رسم القائمة (عشان مكان التمرير ما يتغيرش)
+function syncSelectionDOM() {
+  document.querySelectorAll('#request-list .sel-box input').forEach(cb => {
+    const on = selected.has(cb.dataset.key);
+    cb.checked = on;
+    const card = cb.closest('.request-card'); if (card) card.classList.toggle('selected', on);
+  });
+  updateSelectionUI();
+}
+
+function getSelectedRequests() {
+  const list = requests.filter(r => r.national_id && selected.has(reqKey(r)));
+  if (document.getElementById('batch-sort').value === 'name')
+    list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+  return list;
+}
+
+function updateSelectionUI() {
+  const n = selected.size;
+  document.body.classList.toggle('has-batch', n > 0);
+  const printedN = requests.filter(r => r.national_id && selected.has(reqKey(r)) && isPrinted(r)).length;
+  document.getElementById('batch-count').innerHTML = `✅ تم تحديد ${n} طلب` +
+    (n ? `<small>${n - printedN} جديد${printedN ? ` · ${printedN} سبقت طباعتهم` : ''}</small>` : '');
+  const vis = visibleKeys.filter(k => selected.has(k)).length;
+  const all = document.getElementById('sel-all');
+  all.checked = visibleKeys.length > 0 && vis === visibleKeys.length;
+  all.indeterminate = vis > 0 && vis < visibleKeys.length;
+  document.getElementById('sel-all-label').textContent = `تحديد الكل (${visibleKeys.length})`;
+}
+
+// ---- شاشة التقدّم ----
+function showProgress(title, done, total, unit) {
+  document.getElementById('bp-title').textContent = title;
+  document.getElementById('batch-progress').classList.add('active');
+  updateProgress(done, total, unit);
+}
+function updateProgress(done, total, unit = 'طالب') {
+  document.getElementById('bp-fill').style.width = (total ? done / total * 100 : 0) + '%';
+  document.getElementById('bp-text').textContent = `${done} / ${total} ${unit}`;
+}
+function hideProgress() { document.getElementById('batch-progress').classList.remove('active'); }
+
+// ---- فتح المعاينة الجماعية ----
+async function openBatch(action) {
+  const list = getSelectedRequests();
+  if (!list.length) return;
+  if (!config.scriptUrl) { alert('من فضلك اضبط رابط Google Apps Script أولاً'); openConfig(); return; }
+  batchAbort = false;
+  showProgress('جاري تجهيز بيانات الشهادات', 0, list.length);
+
+  // جلب بيانات الطلاب بالتوازي (5 في نفس الوقت) مع الاحتفاظ بالترتيب
+  const results = new Array(list.length);
+  let next = 0, done = 0;
+  const worker = async () => {
+    while (!batchAbort) {
+      const i = next++; if (i >= list.length) break;
+      const req = list[i];
+      let sd = await getStudentData(req.national_id), fb = false;
+      if (!sd || sd.error || !Object.keys(sd).length) {
+        fb = true;
+        sd = { level: req.level, department: req.department, study_system: req.study_system, academic_year: '' };
+      }
+      results[i] = { req, student: sd, fallback: fb };
+      updateProgress(++done, list.length);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(5, list.length) }, worker));
+  hideProgress();
+  if (batchAbort) { showToast('تم الإلغاء', 'error'); return; }
+
+  currentRequest = null; currentStudentData = null;
+  printMode = 'batch'; batchItems = results;
+  renderCertificates(batchItems);
+  const ov = document.getElementById('print-overlay');
+  ov.classList.add('batch-mode'); ov.classList.add('active');
+
+  // فحص ذكي قبل الطباعة: بيانات ناقصة / طلاب غير مدرجين
+  const fb = batchItems.filter(x => x.fallback).map(x => x.req.name);
+  const missing = batchItems.filter(x => !x.fallback && (!x.student.level || !x.student.department || !x.student.study_system)).map(x => x.req.name);
+  const warns = [];
+  if (fb.length) warns.push(`⚠️ ${fb.length} طالب غير مدرج في الشيت الثاني (استُخدمت بيانات الطلب): ${fb.slice(0, 5).join('، ')}${fb.length > 5 ? ' …' : ''}`);
+  if (missing.length) warns.push(`⚠️ ${missing.length} شهادة بها مستوى/شعبة/نظام دراسة فارغ: ${missing.slice(0, 5).join('، ')}${missing.length > 5 ? ' …' : ''}`);
+  const wEl = document.getElementById('batch-warn');
+  document.getElementById('batch-warn-text').innerHTML = warns.map(esc).join('<br>');
+  wEl.classList.toggle('active', warns.length > 0);
+
+  if (action === 'pdf') await downloadPDF();
+  else if (action === 'word') await downloadWord();
+}
+
+// ---- الطباعة + تعليم الحالة بعد التأكيد ----
+async function doPrintBatch() {
+  if (!batchItems.length) return;
+  await document.fonts.ready;
+  await waitForImages();
+  const onAfter = () => { window.removeEventListener('afterprint', onAfter); setTimeout(openMarkModal, 400); };
+  window.addEventListener('afterprint', onAfter);
+  window.print();
+}
+
+function openMarkModal() {
+  if (!batchItems.length) return;
+  const nids = [...new Set(batchItems.map(x => x.req.national_id))];
+  document.getElementById('mark-count').textContent = nids.length;
+  document.getElementById('mark-sub').textContent = '';
+  document.getElementById('mark-prog').classList.remove('active');
+  const b = document.getElementById('btn-mark-confirm'); b.disabled = false; b.textContent = '✅ نعم، علّم الكل';
+  document.getElementById('mark-modal').classList.add('active');
+}
+function closeMarkModal() { document.getElementById('mark-modal').classList.remove('active'); }
+
+async function confirmMark() {
+  const nids = markFailed.length ? markFailed : [...new Set(batchItems.map(x => x.req.national_id))];
+  const btn = document.getElementById('btn-mark-confirm'), fill = document.getElementById('mark-fill');
+  btn.disabled = true; btn.textContent = '⏳ جاري التحديث...';
+  document.getElementById('mark-prog').classList.add('active'); fill.style.width = '0';
+  const failed = []; let next = 0, done = 0;
+  const worker = async () => {
+    while (true) {
+      const i = next++; if (i >= nids.length) break;
+      try {
+        const res = await fetch(config.scriptUrl + '?action=markPrinted&nid=' + encodeURIComponent(nids[i]));
+        const r = await res.json(); if (!r.success) failed.push(nids[i]);
+      } catch { failed.push(nids[i]); }
+      fill.style.width = (++done / nids.length * 100) + '%';
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(3, nids.length) }, worker));
+  if (failed.length) {
+    markFailed = failed;
+    btn.disabled = false; btn.textContent = `🔁 إعادة محاولة (${failed.length})`;
+    document.getElementById('mark-sub').textContent = `⚠️ تعذّر تحديث ${failed.length} طلب`;
+    showToast(`⚠️ تعذّر تحديث ${failed.length} طلب`, 'error', 4000);
+    return;
+  }
+  markFailed = [];
+  showToast(`✅ تم تعليم ${nids.length} طلب كمطبوع`);
+  closeMarkModal(); closePrint(); clearSelection(); loadRequests();
+}
+
+// اختصارات: Ctrl/Cmd+A لتحديد الظاهر، Esc لمسح التحديد
+document.addEventListener('keydown', e => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ''));
+  const modalOpen = document.querySelector('#print-overlay.active, #delete-modal.active, #details-modal.active, #settings-modal.active, #config-modal.active, #not-found-modal.active, #mark-modal.active, #batch-progress.active');
+  if (typing || modalOpen) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && visibleKeys.length) { e.preventDefault(); toggleSelectAll(true); }
+  else if (e.key === 'Escape' && selected.size) clearSelection();
+});
+
 function init() { updateUrlDisplay(); loadRequests(); }
 
 function updateUrlDisplay() {
@@ -889,7 +1203,7 @@ async function loadRequests() {
       });
       return r;
     });
-    updateStats(); renderList();
+    pruneSelection(); updateStats(); renderList();
   } catch(err) {
     document.getElementById('request-list').innerHTML = `<div id="empty-msg" style="color:#e53e3e">❌ خطأ في تحميل البيانات<br><small style="color:#aaa">${err.message}</small></div>`;
   }
@@ -936,6 +1250,7 @@ async function confirmDelete() {
     if (result.success) {
       requests = requests.filter(r => r.national_id !== pendingDeleteNid);
       delete studentDataCache[pendingDeleteNid];
+      pruneSelection();
       closeDeleteModal(); updateStats(); renderList();
       showToast('✅ تم حذف الطلب بنجاح');
     } else { btn.disabled = false; btn.textContent = '🗑️ نعم، احذف'; showToast('❌ ' + (result.message||'فشل الحذف'), 'error'); }
@@ -954,8 +1269,9 @@ function renderList() {
     const matchFilter = currentFilter==='all' || (currentFilter==='printed'&&printed) || (currentFilter==='pending'&&!printed);
     return matchSearch && matchFilter && req.national_id;
   });
-  if (!filtered.length) { listEl.innerHTML=`<div id="empty-msg">لا توجد نتائج</div>`; return; }
+  if (!filtered.length) { listEl.innerHTML=`<div id="empty-msg">لا توجد نتائج</div>`; visibleKeys = []; updateSelectionUI(); return; }
   filtered = filtered.reverse();
+  visibleKeys = filtered.map(reqKey);
   listEl.innerHTML = filtered.map((req,i) => {
     const nid=req.national_id||'', name=req.name||'', service=req.service||'', inst=req.request_institution||'';
     const printed=isPrinted(req);
@@ -985,7 +1301,9 @@ function renderList() {
       }
     }
 
-    return `<div class="request-card ${printed?'printed':'pending'}">
+    const key = reqKey(req), isSel = selected.has(key);
+    return `<div class="request-card ${printed?'printed':'pending'} ${isSel?'selected':''}">
+      <label class="sel-box" title="تحديد للطباعة الجماعية (Shift لتحديد نطاق)"><input type="checkbox" data-key="${esc(key)}" ${isSel?'checked':''} onclick="onSelClick(event,this)"></label>
       <div class="request-num">${i+1}</div>
       <div class="request-info" onclick="openDetails(${req.row_index},'view')" title="عرض التفاصيل">
         <div class="request-name">${name}</div>
@@ -1002,6 +1320,7 @@ function renderList() {
       </div>
     </div>`;
   }).join('');
+  updateSelectionUI();
 }
 
 function updateStats() {
@@ -1018,40 +1337,27 @@ function setFilter(f,btn) {
   btn.classList.add('active'); renderList();
 }
 
-async function openCertificate(nationalId, rowIndex) {
-  currentRequest = requests.find(r => rowIndex ? r.row_index===rowIndex : r.national_id===nationalId);
-  if (!currentRequest) return;
-
-  let studentData = await getStudentData(nationalId);
-  if (!studentData || studentData.error || !Object.keys(studentData).length) {
-    // الطالب مش في الشيت الثاني → نكمل بالبيانات المسجلة في الطلب نفسه
-    studentData = {
-      level: currentRequest.level, department: currentRequest.department,
-      study_system: currentRequest.study_system, academic_year: ''
-    };
-    showToast('⚠️ الطالب غير مدرج في الشيت الثاني — تم استخدام بيانات الطلب', 'error', 4500);
-  }
-  currentStudentData = studentData;
-
-  const gender = String(currentRequest.gender??'').trim();
+function certBorderHTML(req, studentData) {
+  const nationalId = req.national_id;
+  const gender = String(req.gender??'').trim();
   let studentLabel = gender==='ذكر' ? 'الطالب' : gender==='أنثى' ? 'الطالبة' : 'الطالب / الطالبة';
 
-  const name        = currentRequest.name || '';
-  const birthPlace  = currentRequest.birth_place || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
-  const rawBirthDate = String(currentRequest.birth_date || '');
+  const name        = req.name || '';
+  const birthPlace  = req.birth_place || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
+  const rawBirthDate = String(req.birth_date || '');
   // استخراج التاريخ فقط (أرقام وفواصل / - .) وتجاهل أي حروف أو نص إضافي
   const birthDateMatch = rawBirthDate.match(/\d{1,4}[\/-]\d{1,2}[\/-]\d{2,4}|\d{1,2}\s*\/\s*\d{1,2}\s*\/\s*\d{2,4}|\d{4}/);
   const birthDate = birthDateMatch ? birthDateMatch[0].trim() : (rawBirthDate.replace(/[^\d\/ \-\.]/g, '').trim() || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;');
-  const institution = currentRequest.request_institution || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
-  const level       = studentData.level         || currentRequest.level        || '';
-  const dept        = studentData.department    || currentRequest.department   || '';
-  const study       = studentData.study_system  || currentRequest.study_system || '';
-  const year        = resolveYear(currentRequest.national_id, studentData);
+  const institution = req.request_institution || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
+  const level       = studentData.level         || req.level        || '';
+  const dept        = studentData.department    || req.department   || '';
+  const study       = studentData.study_system  || req.study_system || '';
+  const year        = resolveYear(req.national_id, studentData);
 
   const today   = new Date();
   const dateStr = `${today.getDate().toString().padStart(2,'0')} / ${(today.getMonth()+1).toString().padStart(2,'0')} / ${today.getFullYear()}`;
 
-  document.getElementById('certificate').innerHTML = `
+    return `
     <div class="cert-border">
 
       <table class="cert-header-table">
@@ -1138,7 +1444,7 @@ async function openCertificate(nationalId, rowIndex) {
 
         </div><!-- /cert-body-content -->
 
-        <div class="cert-signatures">${sigHTML(settings.signatures, currentRequest)}</div>
+        <div class="cert-signatures">${sigHTML(settings.signatures, req)}</div>
 
       </div><!-- /cert-body -->
 
@@ -1149,16 +1455,53 @@ async function openCertificate(nationalId, rowIndex) {
       </div>
 
     </div>`;
+}
 
-  document.getElementById('print-overlay').classList.add('active');
+function renderCertificates(items) {
+  const el = document.getElementById('certificate');
+  const batch = items.length > 1;
+  el.classList.toggle('batch', batch);
+  el.innerHTML = items.map((it, i) => `<div class="cert-sheet-wrap">${batch ? `<div class="cert-sheet-label"><b dir="ltr">${i+1} / ${items.length}</b> ${esc(it.req.name)} ${it.fallback ? '<span class="lbl-warn">⚠️ من بيانات الطلب فقط</span>' : ''}</div>` : ''}<div class="cert-sheet">${certBorderHTML(it.req, it.student)}</div></div>`).join('');
+  document.getElementById('cert-batch-count').textContent = items.length;
+  document.getElementById('cert-wrapper').scrollTop = 0;
+}
+
+async function waitForImages() {
+  const imgs = Array.from(document.querySelectorAll('#certificate img'));
+  await Promise.all(imgs.map(im => im.complete ? null : new Promise(r => { im.onload = im.onerror = r; })));
+}
+
+async function openCertificate(nationalId, rowIndex) {
+  currentRequest = requests.find(r => rowIndex ? r.row_index===rowIndex : r.national_id===nationalId);
+  if (!currentRequest) return;
+
+  let studentData = await getStudentData(nationalId);
+  if (!studentData || studentData.error || !Object.keys(studentData).length) {
+    // الطالب مش في الشيت الثاني → نكمل بالبيانات المسجلة في الطلب نفسه
+    studentData = {
+      level: currentRequest.level, department: currentRequest.department,
+      study_system: currentRequest.study_system, academic_year: ''
+    };
+    showToast('⚠️ الطالب غير مدرج في الشيت الثاني — تم استخدام بيانات الطلب', 'error', 4500);
+  }
+  currentStudentData = studentData;
+  printMode = 'single'; batchItems = [];
+  const ov = document.getElementById('print-overlay');
+  ov.classList.remove('batch-mode');
+  document.getElementById('batch-warn').classList.remove('active');
+  renderCertificates([{ req: currentRequest, student: studentData }]);
+  ov.classList.add('active');
 }
 
 function closePrint() {
-  document.getElementById('print-overlay').classList.remove('active');
-  currentRequest = null; currentStudentData = null;
+  const ov = document.getElementById('print-overlay');
+  ov.classList.remove('active', 'batch-mode');
+  document.getElementById('batch-warn').classList.remove('active');
+  currentRequest = null; currentStudentData = null; printMode = 'single'; batchItems = [];
 }
 
 async function doPrint() {
+  if (printMode === 'batch') return doPrintBatch();
   if (!currentRequest) return;
   try {
     const res = await fetch(config.scriptUrl + '?action=markPrinted&nid=' + encodeURIComponent(currentRequest.national_id));
@@ -1169,60 +1512,73 @@ async function doPrint() {
   setTimeout(() => { loadRequests(); closePrint(); }, 1500);
 }
 
+// يلتقط كل شهادة في حاوية خارج الشاشة (عشان التمرير داخل المعاينة ما يبوّظش الالتقاط)
+async function captureSheet(sheet, scale) {
+  const holder = document.createElement('div');
+  holder.style.cssText = `position:fixed;left:-12000px;top:0;width:${sheet.offsetWidth}px;background:#fff;direction:rtl;font-family:'Amiri',serif;color:#111;`;
+  holder.appendChild(sheet.cloneNode(true));
+  document.body.appendChild(holder);
+  try {
+    return await html2canvas(holder, {
+      scale, useCORS: true, allowTaint: true, backgroundColor: '#ffffff', logging: false,
+      windowWidth: holder.scrollWidth, windowHeight: holder.scrollHeight,
+      foreignObjectRendering: false, imageTimeout: 15000
+    });
+  } finally { holder.remove(); }
+}
+
 async function downloadPDF() {
-  if (!currentRequest) return;
-  showToast('⏳ جاري إنشاء ملف PDF...', 'success', 5000);
+  const batch = printMode === 'batch';
+  if (batch ? !batchItems.length : !currentRequest) return;
+  const sheets = Array.from(document.querySelectorAll('#certificate .cert-sheet'));
+  if (!sheets.length) return;
+  batchAbort = false;
+  if (batch) showProgress('جاري إنشاء ملف PDF واحد', 0, sheets.length, 'صفحة');
+  else showToast('⏳ جاري إنشاء ملف PDF...', 'success', 5000);
   try {
     const { jsPDF } = window.jspdf;
-    const certEl = document.getElementById('certificate');
-
-    // انتظر تحميل الخطوط العربية قبل الالتقاط
     await document.fonts.ready;
-    // تأخير إضافي لضمان رسم الخطوط
+    await waitForImages();
     await new Promise(r => setTimeout(r, 600));
 
-    const canvas = await html2canvas(certEl, {
-      scale: 3,
-      useCORS: true,
-      allowTaint: true,
-      backgroundColor: '#ffffff',
-      logging: false,
-      windowWidth: certEl.scrollWidth,
-      windowHeight: certEl.scrollHeight,
-      foreignObjectRendering: false,
-      imageTimeout: 15000,
-      onclone: (clonedDoc) => {
-        // تأكد إن الخطوط متطبقة في النسخة المستنسخة
-        const clonedCert = clonedDoc.getElementById('certificate');
-        if (clonedCert) {
-          clonedCert.style.fontFamily = "'Amiri', serif";
-          clonedCert.style.direction = 'rtl';
-        }
-      }
-    });
-
-    const imgData = canvas.toDataURL('image/png');
     const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
     const pageW = pdf.internal.pageSize.getWidth();
     const pageH = pdf.internal.pageSize.getHeight();
-    const margin = 10;
-    const imgW = pageW - margin * 2;
-    const imgH = (canvas.height * imgW) / canvas.width;
-    const finalH = Math.min(imgH, pageH - margin * 2);
-    pdf.addImage(imgData, 'PNG', margin, margin, imgW, finalH);
-    const fileName = 'شهادة_قيد_' + String(currentRequest.name || 'طالب').replace(/\s+/g, '_') + '.pdf';
+    const margin = 10, imgW = pageW - margin * 2;
+    const scale = batch ? (sheets.length > 8 ? 2 : 2.5) : 3;
+
+    for (let i = 0; i < sheets.length; i++) {
+      if (batchAbort) { hideProgress(); showToast('تم إلغاء إنشاء الملف', 'error'); return; }
+      const canvas = await captureSheet(sheets[i], scale);
+      const imgData = batch ? canvas.toDataURL('image/jpeg', 0.92) : canvas.toDataURL('image/png');
+      const imgH = (canvas.height * imgW) / canvas.width;
+      const finalH = Math.min(imgH, pageH - margin * 2);
+      if (i > 0) pdf.addPage();
+      pdf.addImage(imgData, batch ? 'JPEG' : 'PNG', margin, margin, imgW, finalH);
+      if (batch) updateProgress(i + 1, sheets.length, 'صفحة');
+      await new Promise(r => setTimeout(r, 0));
+    }
+    const fileName = batch
+      ? `شهادات_قيد_${sheets.length}_طالب_${fileDate()}.pdf`
+      : 'شهادة_قيد_' + String(currentRequest.name || 'طالب').replace(/\s+/g, '_') + '.pdf';
     pdf.save(fileName);
+    if (batch) hideProgress();
     showToast('✅ تم تنزيل PDF بنجاح');
   } catch(err) {
+    if (batch) hideProgress();
     showToast('❌ فشل إنشاء PDF: ' + err.message, 'error');
   }
 }
 
+function fileDate() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
 async function downloadWord() {
-  if (!currentRequest) return;
+  const batch = printMode === 'batch';
+  if (batch ? !batchItems.length : !currentRequest) return;
   showToast('⏳ جاري إنشاء ملف Word...', 'success', 4000);
   try {
     const certEl = document.getElementById('certificate');
+    const bodyHTML = `<div id="certificate">${Array.from(certEl.querySelectorAll('.cert-sheet')).map(x => x.outerHTML).join('<br clear="all" style="page-break-before:always;mso-break-type:page-break">')}</div>`;
     // Get all styles needed
     const styles = Array.from(document.styleSheets)
       .map(s => { try { return Array.from(s.cssRules).map(r=>r.cssText).join('\n'); } catch(e){return '';} })
@@ -1248,7 +1604,7 @@ async function downloadWord() {
 </style>
 </head>
 <body>
-${certEl.outerHTML}
+${bodyHTML}
 </body>
 </html>`;
 
@@ -1256,7 +1612,7 @@ ${certEl.outerHTML}
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'شهادة_قيد_' + String(currentRequest.name||'طالب').replace(/\s+/g,'_') + '.doc';
+    a.download = batch ? `شهادات_قيد_${batchItems.length}_طالب_${fileDate()}.doc` : 'شهادة_قيد_' + String(currentRequest.name||'طالب').replace(/\s+/g,'_') + '.doc';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
